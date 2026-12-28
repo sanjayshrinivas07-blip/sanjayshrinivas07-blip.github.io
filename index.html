@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjay Shrinivas, crime novelist and AI/ML engineer</title>
+<meta name="description" content="Sanjay Shrinivas writes crime thrillers, The Killer’s Silence and The Human Variable, and works as an AI/ML engineering intern at Vyapi Infotech. Scroll through his world as a pop-up book, then try his machine learning projects live.">
+<meta property="og:title" content="Sanjay Shrinivas, crime novelist and AI/ML engineer">
+<meta property="og:description" content="Turn the pages of a pop-up book: two crime thrillers, a romance in progress, and machine learning you can try.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sanjayshrinivas07-blip.github.io/images/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1440">
+<script>
+(function () { var t; try { t = localStorage.getItem("theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.documentElement.classList.add("js"); })();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Person","@id":"#sanjay","name":"Sanjay Shrinivas","jobTitle":["Author","AI/ML engineering intern"],"worksFor":{"@type":"Organization","name":"Vyapi Infotech"},"alumniOf":{"@type":"CollegeOrUniversity","name":"SASTRA Deemed to be University"},"sameAs":["https://www.amazon.com/stores/author/B0CFYHYCC9","https://github.com/sanjayshrinivas07-blip"]},
+{"@type":"Book","name":"The Killer’s Silence","author":{"@id":"#sanjay"},"genre":"Crime thriller","bookFormat":"https://schema.org/EBook","url":"https://www.amazon.com/dp/B0H5L8GTM1"},
+{"@type":"Book","name":"The Human Variable","author":{"@id":"#sanjay"},"genre":"Crime thriller","bookFormat":"https://schema.org/EBook","url":"https://www.amazon.com/dp/B0HVQWF7WR"}]}
+</script>
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="vendor/three.js">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="mark" href="#top">Sanjay Shrinivas</a>
+  <nav aria-label="Main">
+    <a href="#books">Books</a><a href="#lab">Projects</a><a href="#record">About</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="tools">
+    <button id="find" type="button" aria-label="Search this site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <button id="sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    <button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="view hero" id="top" data-view="hero"><div class="hold">
+  <div class="say">
+    <h1>Sanjay Shrinivas</h1>
+    <p class="lead">I write crime thrillers, and now a romance. I also teach machines to read.</p>
+    <div class="actions"><a class="btn solid" href="#books">Open the book</a><a class="btn" href="#lab">See the projects</a></div>
+  </div>
+</div></section>
+
+<section id="books" aria-labelledby="t-silence">
+  <div class="view" data-view="silence"><div class="hold"><div class="say">
+    <div class="titled">
+      <div class="bk" data-w="900" data-h="1200" style="--spine:#8f1420"><img src="images/killers-silence.webp" width="900" height="1200" alt="Cover of The Killer’s Silence: two detectives face a glowing engraving of the Ocean Maiden above Marina Beach"><p class="bk-spine">The Killer’s Silence</p><p class="bk-back">Some secrets were never meant to surface. Some silences were never meant to break.</p></div>
+      <h2 id="t-silence">The Killer’s Silence</h2>
+    </div>
+    <p class="lead">A murder on Marina Beach. Beside the victim, the symbol of a cult that vanished centuries ago.</p>
+    <p>Detective Richard Boss and his assistant Watson follow the mark from Chennai’s markets and temples to remote fishing villages, and to the forgotten legend of the Ocean Maiden. Someone powerful will kill to keep it buried.</p>
+    <div class="actions"><a class="btn solid" href="https://www.amazon.com/dp/B0H5L8GTM1" aria-label="Read The Killer’s Silence on Kindle">Read it on Kindle</a><button class="btn turn" type="button">Turn the cover over</button></div>
+  </div></div></div>
+  <div class="view" id="search" data-view="search"><div class="hold"><div class="strip">
+    <p><b>Seven cult marks are hidden on this beach.</b> <span id="found" aria-live="polite">Move your light across the paper to find them.</span></p>
+    <button class="btn" id="hint" type="button">Show me one</button>
+  </div></div></div>
+</section>
+
+<section id="variable" aria-labelledby="t-variable">
+  <div class="view" data-view="variable"><div class="hold"><div class="say">
+    <div class="titled">
+      <div class="bk" style="--spine:#0c2a33"><img src="images/human-variable.webp" width="348" height="522" alt="Cover of The Human Variable: a man in a long coat stands on a chessboard between market screens and a lit government building"><p class="bk-spine">The Human Variable</p><p class="bk-back">Some variables refuse to be calculated.</p></div>
+      <h2 id="t-variable">The Human Variable</h2>
+    </div>
+    <p class="lead">Every system has a blind spot. Every rigged game leaves a trace. And some variables refuse to be calculated.</p>
+    <p>Rohan Mehta is a junior actuary in South Delhi who trusts clean data. His brother Arjun wins an impossible ₹8.42 crore on one cricket match, then vanishes. The trail leads to an algorithm that steers markets and people, and needs a gambler’s instinct to finish the job.</p>
+    <div class="actions"><a class="btn solid" href="https://www.amazon.com/dp/B0HVQWF7WR" aria-label="Read The Human Variable on Kindle">Read it on Kindle</a><button class="btn turn" type="button">Turn the cover over</button></div>
+  </div></div></div>
+  <div class="view" id="game" data-view="game"><div class="hold"><div class="say">
+    <h2>Can you be calculated?</h2>
+    <p>Keep choosing red or black, as randomly as you can. Before each choice the machine locks in a guess, using only the pattern of your last few.</p>
+    <div class="bet"><button type="button" class="red" data-bet="0">Red</button><button type="button" class="black" data-bet="1">Black</button></div>
+    <ol class="tape" id="tape" aria-hidden="true"></ol>
+    <p class="score" id="score" aria-live="polite">Its first guess is locked in. Your move.</p>
+  </div></div></div>
+</section>
+
+<section class="view" id="romance" data-view="romance" aria-labelledby="t-romance"><div class="hold"><div class="say">
+  <h2 id="t-romance">Now writing a romance</h2>
+  <p class="lead">After a cult killer and a rigged algorithm, a love story. My next novel is in progress, and this time the mystery is two people.</p>
+  <div class="actions"><a class="btn solid" href="https://www.amazon.com/stores/author/B0CFYHYCC9">Follow my books on Amazon</a></div>
+</div></div></section>
+
+<section class="making" id="making" aria-labelledby="t-making"><div class="desk">
+  <div class="making-head"><h2 id="t-making">One sentence, five jobs</h2><p>I plot, research, write, edit and publish my novels myself. Scroll to take one line from an idea to a page.</p></div>
+  <ol class="jobs" id="jobs"><li><b>Plot</b> <span>Know what happened, then choose what order to tell it in.</span></li><li><b>Research</b> <span>Ask every detail to prove itself. Crime scenes and coastal legend for one book, betting odds and applied mathematics for the other.</span></li><li><b>Write</b> <span>Get it all down, too long and too loud.</span></li><li><b>Edit</b> <span>Take out every word the reader won’t miss.</span></li><li><b>Publish</b> <span>Set the page and release it on Amazon through Kindle Direct Publishing.</span></li></ol>
+  <div class="sheet" id="sheet" role="img" aria-label="The line “The lights went out, and when they came back the chair was empty” moves from scattered cards to a finished book page"></div>
+</div></section>
+
+<section class="shelf" id="shelf" hidden><div class="wrap"><h2>More novels</h2><ul id="shelf-list"></ul></div></section>
+
+<section class="case" id="case" aria-labelledby="t-case"><div class="wrap">
+  <div class="head"><h2 id="t-case">Who took the last chapter?</h2><p>The final chapter of a manuscript is gone, and four people knew it existed. Pin a clue to the board and each thread thickens towards whoever it fits.</p></div>
+  <div class="board" id="board"><svg id="threads" aria-hidden="true"></svg><div class="clues" id="clues" role="group" aria-label="Clues"></div><ul class="suspects" id="suspects"></ul></div>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <p class="note">This is a naive Bayes classifier: it weighs each clue on its own and multiplies the odds. I made the puzzle for this page. It isn’t from my novels.</p>
+</div></section>
+
+<section class="view" id="work" data-view="work" aria-labelledby="t-work"><div class="hold"><div class="say">
+  <h2 id="t-work">AI/ML engineer, interning at Vyapi Infotech</h2>
+  <p class="lead">I’m finishing a five-year integrated M.Sc. in Data Science at SASTRA. I work with language models, reinforcement learning, neural networks and classical machine learning.</p>
+  <div class="actions"><a class="btn solid" href="#lab">Try the projects</a></div>
+</div></div></section>
+
+<div id="lab">
+<section class="exhibit coral" id="p-sentiment" aria-labelledby="t-sent"><div class="wrap">
+  <div class="head"><h2 id="t-sent">Teaching machines to read a mood</h2><p>I trained four networks on 171,325 comments to tell negative, neutral and positive apart, then tested each on 21,416 it had never seen.</p></div>
+  <div class="two">
+    <div class="mood">
+      <label for="line">Type a sentence. A much smaller model reads it as you go.</label>
+      <textarea id="line" rows="2" maxlength="160" spellcheck="false">The ending was brilliant but the middle was slow</textarea>
+      <div class="words" id="words" aria-hidden="true"></div>
+      <div class="mix" id="mix" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="big" id="mood" aria-live="polite"></p>
+      <p id="mood-why"></p>
+      <div class="teach"><span>Got it wrong? Teach it:</span> <button type="button" class="btn" data-teach="0">Negative</button><button type="button" class="btn" data-teach="1">Neutral</button><button type="button" class="btn" data-teach="2">Positive</button></div>
+    </div>
+    <figure class="race"><figcaption>What accuracy cost my four models</figcaption><div id="race"></div><p>DistilBERT was 3.2 points more accurate than the best recurrent model, and took about 63 times as long to train.</p></figure>
+  </div>
+  <p class="note">The chart shows recorded results from my notebook. The live reader is a different, tiny model: it trained itself on <span id="n-ex"></span> example sentences when this page opened. <a href="https://github.com/sanjayshrinivas07-blip/Sentiment-Analysis-Using-Transformer-Models-">Code and report on GitHub</a></p>
+</div></section>
+
+<section class="exhibit mustard" id="p-energy" aria-labelledby="t-energy"><div class="wrap">
+  <div class="head"><h2 id="t-energy">Two agents learn to run a home’s power</h2><p>Q-learning and SARSA start knowing nothing. Each one tries an action, collects a reward and updates its table. My project trained them on more than 2 million readings from one household.</p></div>
+  <canvas id="day" role="img" aria-label="A simulated day of household demand, with the action each agent takes"></canvas>
+  <div class="agents" id="agents"></div>
+  <div class="controls"><button type="button" class="btn solid" id="train">Train them</button><label for="eps">Curiosity: how often they try something random <output id="eps-out" for="eps"></output><input id="eps" type="range" min="0" max="60" step="5" value="20"></label></div>
+  <p class="big" id="energy-say" aria-live="polite"></p>
+  <p class="note">Training here is real and runs in your browser, with my notebook’s reward rules on a simulated day. In the notebook, both agents learned to maintain at very low and low demand, reduce at medium and high, and maintain at very high. Scores measure the reward rules, not energy saved. <a href="https://github.com/sanjayshrinivas07-blip/Energy-consumption-management-using-Q-learning-and-SARSA">Code and report on GitHub</a></p>
+</div></section>
+
+<section class="exhibit cobalt" id="p-digits" aria-labelledby="t-digits"><div class="wrap">
+  <div class="head"><h2 id="t-digits">Draw a number and watch it think</h2><p>I built a feedforward network for handwritten digits with ReLU activations and the Adam optimiser, then studied which digits it mixed up. This one shows you its reasoning: every lit line carried your ink towards the answer.</p></div>
+  <div class="digits">
+    <div><canvas id="pad" width="280" height="280" role="img" aria-label="Drawing area. Draw one digit from 0 to 9 with a mouse or finger."></canvas><div class="actions"><button class="btn" type="button" id="wipe">Clear</button><button class="btn" type="button" id="sample">Draw one for me</button></div></div>
+    <div class="brain"><canvas id="brain" role="img" aria-label="Your drawing, 64 hidden neurons and ten outputs, joined by the strongest connections"></canvas><p class="big" id="guess" aria-live="polite">Draw a digit</p></div>
+  </div>
+  <p class="note">A small network trained for this page on the MNIST digits, 97.75% accurate on the test set. It isn’t the original project model.</p>
+</div></section>
+
+<section class="exhibit teal" id="p-supervised" aria-labelledby="t-sup"><div class="wrap">
+  <div class="head"><h2 id="t-sup">Three ways to draw a border</h2><p>I compared Random Forest, SVM and KNN on breast cancer, wine and iris data. Here all three learn the iris flowers in front of you. Switch between them, or drag any flower and see the borders move.</p></div>
+  <div class="two wide">
+    <canvas id="iris" role="img" aria-label="150 iris flowers by petal length and width, shaded by the species the chosen method predicts"></canvas>
+    <div><div class="picks" id="algos" role="group" aria-label="Method"><button type="button" class="pick" data-m="knn" aria-pressed="true">KNN</button><button type="button" class="pick" data-m="rf" aria-pressed="false">Random Forest</button><button type="button" class="pick" data-m="svm" aria-pressed="false">SVM</button></div>
+      <label for="knob"><span id="knob-l"></span> <output id="knob-out" for="knob"></output><input id="knob" type="range" min="0" max="10" value="2"></label>
+      <p class="big" id="cv" aria-live="polite"></p><p id="cv-why"></p>
+      <ul class="key"><li class="s0">Setosa</li><li class="s1">Versicolor</li><li class="s2">Virginica</li></ul>
+      <button type="button" class="btn" id="reset-iris">Put the flowers back</button></div>
+  </div>
+  <p class="note">All three are trained and cross-validated in your browser on Fisher’s iris data.</p>
+</div></section>
+</div>
+
+<section class="record" id="record" aria-labelledby="t-record"><div class="wrap record-grid">
+  <div><h2 id="t-record">The story so far</h2>
+    <ol class="path">
+      <li><b>AI/ML engineer, intern</b><span>Vyapi Infotech, now</span></li>
+      <li><b>M.Sc. Data Science, five-year integrated</b><span>SASTRA Deemed to be University, 2022 to 2027. CGPA 8.12</span></li>
+      <li><b>Workshop on Applied Mathematics and Scientific Computing</b></li>
+      <li><b>Class XII</b><span>The Boys Higher Secondary School, 2020 to 2022</span></li>
+      <li><b>Class X</b><span>Sri Vageesha Vidhyashram Sr. Sec. School, 2019 to 2020</span></li>
+    </ol></div>
+  <div><h2>Index</h2><p>Choose a skill to see where I used it.</p><div class="skills" id="skills"></div><ul class="uses" id="uses" aria-live="polite"></ul>
+    <p>Also SQL, clear communication and adaptability. I speak English and Tamil, my native language.</p></div>
+</div></section>
+
+<section class="view end" id="contact" data-view="contact" aria-labelledby="t-end"><div class="hold"><div class="say">
+  <h2 id="t-end">Leave a trace</h2>
+  <p class="lead">Write to me about a book, a role or a good unsolved case.</p>
+  <div class="actions"><a class="btn solid" href="mailto:sanjayshrinivas07@gmail.com">sanjayshrinivas07@gmail.com</a><button class="btn" id="copy" type="button">Copy address</button></div>
+  <p class="out"><a href="https://www.amazon.com/stores/author/B0CFYHYCC9">Books on Amazon</a> <a href="https://github.com/sanjayshrinivas07-blip">Code on GitHub</a></p>
+</div></div></section>
+</main>
+
+<dialog id="palette" aria-label="Search this site"><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="hits" aria-label="Search this site" placeholder="Search books, projects, skills" autocomplete="off" spellcheck="false"><ul id="hits" role="listbox"></ul></dialog>
+
+<script src="js/words.js"></script>
+<script src="js/books.js"></script>
+<script src="js/iris.js" defer></script>
+<script src="js/digit-net.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
