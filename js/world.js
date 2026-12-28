@@ -4,6 +4,7 @@ import { build, pages, coverArt, stock } from "./paper.js";
 import { letters } from "./letters.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
+const coarse = matchMedia("(pointer: coarse)").matches;
 const W = 3, D = 4, C = 0.06, BL = 0.16, MID = 0.06, Y0 = BL + C;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const spring = x => x >= 1 ? 1 : x <= 0 ? 0 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
@@ -29,7 +30,7 @@ export function start(canvas) {
   let ren; try { ren = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); } catch { return null; }
   ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(33, 1, 0.5, 80), book = new T.Group(); scene.add(book);
-  const hemi = new T.HemisphereLight(), key = new T.DirectionalLight(), lantern = new T.PointLight("#ffbf73", 0, 9, 1.7); key.position.set(-3.5, 7.5, 5.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 6, bottom: -5, near: 1, far: 20 }); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.025; key.shadow.radius = 4;
+  const hemi = new T.HemisphereLight(), key = new T.DirectionalLight(), lantern = new T.PointLight("#ffbf73", 0, 9, 1.7); key.position.set(-3.5, 7.5, 5.5); key.castShadow = true; key.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 6, bottom: -5, near: 1, far: 20 }); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.025; key.shadow.radius = 4;
   scene.add(hemi, key, lantern);
   const ground = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial()); ground.rotation.x = -1.5708; ground.receiveShadow = true; scene.add(ground);
 
@@ -60,7 +61,7 @@ export function start(canvas) {
   const HOLD = [holdA, holdR, holdW, holdH, holdN, holdB];
 
   /* ---- state ---- */
-  const views = [...document.querySelectorAll("[data-view]")]; let tops = [], w = 1, h = 1, mobile = false, tone, s = 0, live = false, ready = false, last = 0, clock = 0, intro = still ? 1 : 0, slow = 0, ratio = Math.min(devicePixelRatio || 1, 2), floor = -1;
+  const views = [...document.querySelectorAll("[data-view]")]; let tops = [], w = 1, h = 1, mobile = false, tone, s = 0, live = false, ready = false, last = 0, clock = 0, intro = still ? 1 : 0, slow = 0, ratio = Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2), floor = -1;
   const ptr = { x: 0, y: 0, px: -999, py: -999, sx: 0, sy: 0, on: false }, camP = new T.Vector3(), camL = new T.Vector3(), shift = [0, 0], tmp = new T.Vector3(), col = new T.Color(), ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 0, 1), -1.3), hit = new T.Vector3(0, 2, 1.3);
   const api = { spread: 0, view: "hero", found: 0, onfound: null, onspread: null, candle, reveal, onframe: null };
   const measure = () => { tops = views.map(v => v.getBoundingClientRect().top + scrollY); };
@@ -71,7 +72,7 @@ export function start(canvas) {
     let i = 0, k = 0; for (let j = 1; j < tops.length; j++) { const q = (scrollY - (tops[j] - h)) / (h * 0.92); if (q > 0) { i = j - 1; k = Math.min(1, q); } }
     return { a: views[i].dataset.view, b: views[Math.min(i + 1, views.length - 1)].dataset.view, k: still ? Math.round(k) : k };
   }
-  let kNow = 0, from = "", target;
+  const lamp = document.getElementById("lamp"), lampAt = [0, 0]; let lampOn = false, from = "", target;
   function draw(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (!still) clock += dt; if (intro < 1) intro = Math.min(1, intro + dt / 2.4);
     const at = where(), A = VIEW[at.a], B = VIEW[at.b], e = smooth(0, 1, at.k), ease = still ? 1 : 1 - Math.exp(-dt * 7);
@@ -94,24 +95,26 @@ export function start(canvas) {
     }
     const rv = document.querySelector('[data-view="romance"]'); if (rv) pop.near = still ? 1 : clamp((0.15 - rv.getBoundingClientRect().top / h) / 0.6);
     /* camera */
-    if (ptr.on && !still) { ptr.sx += (ptr.x - ptr.sx) * 0.06; ptr.sy += (ptr.y - ptr.sy) * 0.06; }
+    if (ptr.on && !still) { const f = 1 - Math.exp(-dt * 7.5); ptr.sx += (ptr.x - ptr.sx) * f; ptr.sy += (ptr.y - ptr.sy) * f; }
     const pp = mobile ? "mp" : "p", ll = mobile ? "ml" : "l"; const kk = still ? 1 : 1 - Math.exp(-dt * 6);
     tmp.set(...A[pp]).lerp(new T.Vector3(...B[pp]), e); const turn = Math.sin(e * Math.PI) * (A.s !== B.s ? 1 : 0); tmp.y += turn * 0.8; if (!mobile) tmp.x += turn * 0.9; tmp.x += ptr.sx * 0.55; tmp.y += ptr.sy * 0.3; tmp.z *= mobile ? clamp(0.5 / (w / h), 0.82, 1.12) : clamp(1.6 / (w / h), 0.9, 1.45);
     if (!from) camP.copy(tmp).add(new T.Vector3(0, still ? 0 : 3, still ? 0 : 5)); camP.lerp(tmp, kk); tmp.set(...A[ll]).lerp(new T.Vector3(...B[ll]), e); if (!from) camL.copy(tmp); camL.lerp(tmp, kk); from = at.a;
     cam.position.copy(camP); cam.lookAt(camL); const sx = mobile ? 0 : lerp(A.x, B.x, e), sy = mobile ? lerp(A.y, B.y, e) : 0; shift[0] += (sx - shift[0]) * kk; shift[1] += (sy - shift[1]) * kk; cam.setViewOffset(w, h, -shift[0] * w, shift[1] * h, w, h); cam.updateMatrixWorld();
     /* lantern */
-    ray.setFromCamera({ x: ptr.on ? ptr.x : Math.sin(clock * 0.4) * 0.4 + shift[0], y: ptr.on ? ptr.y : 0.1 }, cam); plane.constant = -1.3 - shut * 1.3; ray.ray.intersectPlane(plane, hit); hit.y = clamp(hit.y, 0.5, 5); lantern.position.lerp(hit, still ? 1 : 0.14); lantern.intensity = tone.lan * (1 - shut * 0.72);
+    ray.setFromCamera({ x: ptr.on ? ptr.x : Math.sin(clock * 0.4) * 0.4 + shift[0], y: ptr.on ? ptr.y : 0.1 }, cam); plane.constant = -1.3 - shut * 1.3; ray.ray.intersectPlane(plane, hit); hit.y = clamp(hit.y, 0.5, 5); lantern.position.lerp(hit, still ? 1 : 1 - Math.exp(-dt * 16)); lantern.intensity = tone.lan * (1 - shut * 0.72);
     /* colour */
     const c0 = Math.min(5, Math.floor(s)), c1 = Math.min(5, c0 + 1), cf = smooth(0.2, 0.9, s - c0); col.set(tone.bg[c0]).lerp(ink.u.cA.value.set(tone.bg[c1]), cf); root.style.setProperty("--world", "#" + col.getHexString());
     /* letters */
     const i0 = Math.min(4, k), kl = k >= 5 ? 1 : t, u = ink.u; ink.use(SHAPES[i0], SHAPES[i0 + 1]); u.k.value = smooth(0.05, 0.98, kl); u.time.value = clock; u.intro.value = intro; u.cA.value.set(tone.letter[i0]); u.cB.value.set(tone.letter[i0 + 1]); const op = j => j === 2 ? 0.5 : j === 1 ? 0.8 : j === 4 ? 0.85 : 1; u.oA.value = op(i0); u.oB.value = op(i0 + 1); u.wave.value = i0 === 4 ? 1 - kl : i0 === 3 ? kl : 0;
     holdR.rotation.z = -clock * 0.03; const beat = still ? 1 : 1 + 0.035 * Math.pow(Math.max(0, Math.sin(clock * 2.6)), 6); holdH.scale.setScalar(0.95 * beat); holdH.rotation.y = Math.sin(clock * 0.5) * 0.18;
     scene.updateMatrixWorld(); u.mA.value.copy(HOLD[i0].matrixWorld); u.mB.value.copy(HOLD[i0 + 1].matrixWorld); if (ptr.on) { u.ro.value.copy(ray.ray.origin); u.rd.value.copy(ray.ray.direction); } else u.ro.value.set(0, 99, 0);
+    /* the lantern ring shows exactly where the light points */
+    const lit = ptr.on && (at.b === "search" && at.k > 0.8 || at.a === "search" && at.k < 0.3), reach = mobile ? 34 : 44; lamp.classList.toggle("on", !!lit); if (lit) { const f = still || !lampOn ? 1 : 1 - Math.exp(-dt * 26); lampAt[0] += (ptr.px - lampAt[0]) * f; lampAt[1] += (ptr.py - lampAt[1]) * f; lamp.style.transform = `translate(${lampAt[0]}px,${lampAt[1]}px)`; } lampOn = lit;
     /* hidden marks */
-    if (here === 1) pop.marks.forEach((m, i) => { m.q.getWorldPosition(tmp).project(cam); const d = Math.hypot((tmp.x + 1) / 2 * w - ptr.px, (1 - tmp.y) / 2 * h - ptr.py); if (!m.hit && ptr.on && api.view === "search" && d < 44) reveal(i); m.a += ((m.hit ? 1 : ptr.on && api.view === "search" ? 0.45 * smooth(190, 40, d) : 0) - m.a) * (still ? 1 : 0.12); m.q.material.opacity = m.a; });
+    if (here === 1) pop.marks.forEach((m, i) => { m.q.getWorldPosition(tmp).project(cam); const d = Math.hypot((tmp.x + 1) / 2 * w - ptr.px, (1 - tmp.y) / 2 * h - ptr.py); if (!m.hit && ptr.on && api.view === "search" && d < reach) reveal(i); m.a += ((m.hit ? 1 : ptr.on && api.view === "search" ? 0.5 * smooth(reach * 4, reach, d) : 0) - m.a) * (still ? 1 : 1 - Math.exp(-dt * 15)); m.q.material.opacity = m.a; });
     if (here !== floor) { floor = here; api.spread = here; api.onspread?.(here); }
     ren.render(scene, cam); api.onframe?.();
-    if (dt > 0.024 && !still) { if (++slow > 50 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.8); slow = 0; size(); } } else slow = Math.max(0, slow - 1);
+    if (dt > 0.024 && !still) { if (++slow > 40 && ratio > 1) { ratio = Math.max(1, ratio * 0.85); slow = 0; size(); } } else slow = Math.max(0, slow - 1);
   }
   function reveal(i) { if (i == null) i = pop.marks.findIndex(m => !m.hit); const m = pop.marks[i]; if (!m || m.hit) return; m.hit = true; api.found++; if (api.found === 7) pop.maidenUp = 1; api.onfound?.(api.found); kick(); }
   function candle(up) { const c = pop.candles; for (let i = 0; i < c.length - 1; i++) { c[i].v = c[i + 1].v; c[i].up = c[i + 1].up; } const z = c[c.length - 1]; z.up = up; z.v = clamp(c[c.length - 2].v + (up ? 0.22 : -0.24), 0.12, 1.5); kick(); }
@@ -121,7 +124,16 @@ export function start(canvas) {
   const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); if (!seen.size) live = false; else kick(); });
   views.forEach(v => io.observe(v));
   const move = e => { ptr.on = true; ptr.px = e.clientX; ptr.py = e.clientY; ptr.x = e.clientX / w * 2 - 1; ptr.y = 1 - e.clientY / h * 2; kick(); };
-  addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", move, { passive: true }); root.addEventListener("pointerleave", () => ptr.on = false);
+  const mouse = e => { if (e.pointerType !== "touch") move(e); };
+  addEventListener("pointermove", mouse, { passive: true }); addEventListener("pointerdown", mouse, { passive: true }); root.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") ptr.on = false; });
+  /* Touch: browsers cancel pointer events once a drag becomes a scroll, so the light listens to touch events instead.
+     On the beach a sideways, diagonal or held drag steers the light; a vertical swipe still scrolls. */
+  { const zone = document.getElementById("search"); let a = null, lock = 0, lift = 0, rest = 0; /* lock: 0 undecided, 1 steering, -1 scrolling */
+    const at = t => move({ clientX: t.clientX, clientY: t.clientY - lift });
+    addEventListener("touchstart", e => { const t = e.touches[0]; clearTimeout(rest); lift = 0; lock = 0; a = { x: t.clientX, y: t.clientY, t: performance.now(), beach: zone.contains(e.target) && !e.target.closest("button") }; at(t); }, { passive: true });
+    zone.addEventListener("touchmove", e => { if (!a || !a.beach || e.touches.length > 1) return; const t = e.touches[0], dx = Math.abs(t.clientX - a.x), dy = Math.abs(t.clientY - a.y); if (!lock && dx + dy > 3) lock = e.cancelable && (performance.now() - a.t > 220 || dy < dx * 1.7) ? 1 : -1; if (lock > 0 && e.cancelable) e.preventDefault(); }, { passive: false });
+    addEventListener("touchmove", e => { const t = e.touches[0]; if (a && a.beach) lift = Math.min(54, Math.hypot(t.clientX - a.x, t.clientY - a.y) * 0.8); at(t); }, { passive: true });
+    const end = e => { if (e.touches.length) return; a = null; rest = setTimeout(() => ptr.on = false, 2500); }; addEventListener("touchend", end, { passive: true }); addEventListener("touchcancel", end, { passive: true }); }
   addEventListener("scroll", kick, { passive: true }); addEventListener("resize", size); addEventListener("themechange", paint); document.addEventListener("visibilitychange", () => { if (document.hidden) live = false; else kick(); });
   new ResizeObserver(measure).observe(document.body);
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); live = false; root.classList.add("flat"); });

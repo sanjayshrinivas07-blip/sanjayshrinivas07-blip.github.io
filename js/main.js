@@ -42,7 +42,8 @@ $$(".titled").forEach(t => {
 
 /* ---------- seven marks ---------- */
 if (world) {
-  world.onfound = n => { snd.ping(n); $("#found").textContent = n < 7 ? `${n} of 7 found.` : "All seven. Out past the surf, the Ocean Maiden rises."; if (n === 7) $("#hint").hidden = true; };
+  world.onfound = n => { snd.ping(n); if (matchMedia("(pointer: coarse)").matches) navigator.vibrate?.(n < 7 ? 25 : [40, 60, 90]); $("#found").textContent = n < 7 ? `${n} of 7 found.` : "All seven. Out past the surf, the Ocean Maiden rises."; if (n === 7) $("#hint").hidden = true; };
+  if (matchMedia("(pointer: coarse)").matches) $("#found").textContent = "Slide a finger across the scene to move your light.";
   $("#hint").addEventListener("click", () => world.reveal());
 }
 
